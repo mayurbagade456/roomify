@@ -9,12 +9,13 @@ import {
 
 import type { Route } from "./+types/root";
 import "./app.css";
-import {useEffect, useState} from "react";
+import { useEffect, useState } from "react";
 import {
-    getCurrentUser,
-    signIn as puterSignIn,
-    signOut as puterSignOut,
+  getCurrentUser,
+  signIn as puterSignIn,
+  signOut as puterSignOut,
 } from "../lib/puter.action";
+import { Toaster } from "sonner";
 
 export const links: Route.LinksFunction = () => [
   { rel: "preconnect", href: "https://fonts.googleapis.com" },
@@ -35,6 +36,8 @@ export function Layout({ children }: { children: React.ReactNode }) {
       <head>
         <meta charSet="utf-8" />
         <meta name="viewport" content="width=device-width, initial-scale=1" />
+        <title>Roomify | By Mayur Bagade</title>
+        <link rel="icon" type="image/png" href="/favicon.png" />
         <Meta />
         <Links />
       </head>
@@ -48,51 +51,52 @@ export function Layout({ children }: { children: React.ReactNode }) {
 }
 
 const DEFAULT_AUTH_STATE: AuthState = {
-    isSignedIn: false,
-    userName: null,
-    userId: null,
+  isSignedIn: false,
+  userName: null,
+  userId: null,
 }
 
 export default function App() {
-    const [authState, setAuthState] = useState<AuthState>(DEFAULT_AUTH_STATE);
+  const [authState, setAuthState] = useState<AuthState>(DEFAULT_AUTH_STATE);
 
-    const refreshAuth = async () => {
-        try {
-            const user = await getCurrentUser();
+  const refreshAuth = async () => {
+    try {
+      const user = await getCurrentUser();
 
-            setAuthState({
-                isSignedIn: !!user,
-                userName: user?.username || null,
-                userId: user?.uuid || null,
-            });
+      setAuthState({
+        isSignedIn: !!user,
+        userName: user?.username || null,
+        userId: user?.uuid || null,
+      });
 
-            return !!user;
-        } catch {
-            setAuthState(DEFAULT_AUTH_STATE);
-            return false;
-        }
+      return !!user;
+    } catch {
+      setAuthState(DEFAULT_AUTH_STATE);
+      return false;
     }
+  }
 
-    useEffect(() => {
-        refreshAuth()
-    }, []);
+  useEffect(() => {
+    refreshAuth()
+  }, []);
 
-    const signIn = async () => {
-        await puterSignIn();
-        return await refreshAuth();
-    }
+  const signIn = async () => {
+    await puterSignIn();
+    return await refreshAuth();
+  }
 
-    const signOut = async () => {
-        puterSignOut();
-        return await refreshAuth();
-    }
+  const signOut = async () => {
+    puterSignOut();
+    return await refreshAuth();
+  }
 
   return (
-      <main className="min-h-screen bg-background text-foreground relative z-10">
-        <Outlet
-            context={{ ...authState, refreshAuth, signIn, signOut }}
-        />;
-      </main>
+    <main className="min-h-screen bg-background text-foreground relative z-10">
+      <Outlet
+        context={{ ...authState, refreshAuth, signIn, signOut }}
+      />;
+      <Toaster position="top-center" richColors />
+    </main>
   )
 }
 

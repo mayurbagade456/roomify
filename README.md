@@ -72,7 +72,7 @@ Make sure you have the following installed on your machine:
 **Cloning the Repository**
 
 ```bash
-git clone <YOUR_REPO_URL>
+git clone https://github.com/mayurbagade456/roomify.git
 cd roomify
 ```
 

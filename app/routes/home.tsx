@@ -123,14 +123,14 @@ export default function Home() {
                     </div>
 
                     <div className="projects-grid">
-                        {projects.map(({ id, name, renderedImage, sourceImage, timestamp, author }) => (
+                        {projects.map(({ id, name, renderedImage, sourceImage, timestamp, author, isPublic }) => (
                             <div key={id} className="project-card group" onClick={() => navigate(`/visualizer/${id}`)}>
                                 <div className="preview">
                                     <img src={renderedImage || sourceImage} alt="Project"
                                     />
 
                                     <div className="badge">
-                                        <span>Community</span>
+                                        <span>{isPublic ? 'Community' : 'Private'}</span>
                                     </div>
                                 </div>
 
@@ -141,7 +141,7 @@ export default function Home() {
                                         <div className="meta">
                                             <Clock size={12} />
                                             <span>{new Date(timestamp).toLocaleDateString()}</span>
-                                            <span>By {author || 'JS Mastery'}</span>
+                                            <span>By {author || 'Mayur'}</span>
                                         </div>
                                     </div>
                                     <div className="arrow">

@@ -1,10 +1,11 @@
-import { useNavigate, useOutletContext, useParams} from "react-router";
-import {useEffect, useRef, useState} from "react";
-import {generate3DView} from "../../lib/ai.action";
-import {Box, Download, RefreshCcw, Share2, X} from "lucide-react";
+import { useNavigate, useOutletContext, useParams } from "react-router";
+import { useEffect, useRef, useState } from "react";
+import { generate3DView } from "../../lib/ai.action";
+import { Box, Download, RefreshCcw, Share2, X, Lock } from "lucide-react";
 import Button from "../../components/ui/Button";
-import {createProject, getProjectById} from "../../lib/puter.action";
-import {ReactCompareSlider, ReactCompareSliderImage} from "react-compare-slider";
+import { createProject, getProjectById } from "../../lib/puter.action";
+import { ReactCompareSlider, ReactCompareSliderImage } from "react-compare-slider";
+import { toast } from "sonner";
 
 const VisualizerId = () => {
     const { id } = useParams();
@@ -31,14 +32,78 @@ const VisualizerId = () => {
         document.body.removeChild(link);
     }
 
+    const handleUnshare = async () => {
+        if (!project) return;
+        toast.info("Making project private...");
+        try {
+            const updated = await createProject({
+                item: project,
+                visibility: 'private'
+            });
+
+            if (updated) {
+                setProject(updated);
+                toast.success("Project is now private.");
+            }
+        } catch (e) {
+            console.error("Unshare error:", e);
+            toast.error("Failed to make project private.");
+        }
+    }
+
+    const handleShare = async () => {
+        if (!project) return;
+
+        if (project.isPublic) {
+            const url = window.location.href;
+            try {
+                await navigator.clipboard.writeText(url);
+                toast.success('Project is already public! Link copied to clipboard.');
+            } catch (err) {
+                console.error('Clipboard failed:', err);
+                toast.error("Failed to copy link.");
+            }
+            return;
+        }
+
+        toast.info("Preparing to share...");
+
+        try {
+            const updated = await createProject({
+                item: project,
+                visibility: 'public'
+            });
+
+            if (updated) {
+                setProject(updated);
+            }
+
+            const url = window.location.href;
+            const title = project?.name || 'My Dream Room';
+
+
+
+            try {
+                await navigator.clipboard.writeText(url);
+                toast.success('Link copied to clipboard! Project is now public.');
+            } catch (err) {
+                console.error('Clipboard failed:', err);
+                toast.error("Failed to copy link.");
+            }
+        } catch (e) {
+            console.error("Share error:", e);
+            toast.error("Something went wrong while sharing.");
+        }
+    }
+
     const runGeneration = async (item: DesignItem) => {
-        if(!id || !item.sourceImage) return;
+        if (!id || !item.sourceImage) return;
 
         try {
             setIsProcessing(true);
             const result = await generate3DView({ sourceImage: item.sourceImage });
 
-            if(result.renderedImage) {
+            if (result.renderedImage) {
                 setCurrentImage(result.renderedImage);
 
                 const updatedItem = {
@@ -52,7 +117,7 @@ const VisualizerId = () => {
 
                 const saved = await createProject({ item: updatedItem, visibility: "private" })
 
-                if(saved) {
+                if (saved) {
                     setProject(saved);
                     setCurrentImage(saved.renderedImage || result.renderedImage);
                 }
@@ -141,14 +206,20 @@ const VisualizerId = () => {
                             >
                                 <Download className="w-4 h-4 mr-2" /> Export
                             </Button>
-                            <Button size="sm" onClick={() => {}} className="share">
+                            <Button size="sm" onClick={handleShare} className="share">
                                 <Share2 className="w-4 h-4 mr-2" />
                                 Share
                             </Button>
+                            {project?.isPublic && (
+                                <Button size="sm" variant="outline" onClick={handleUnshare} className="unshare ml-2">
+                                    <Lock className="w-4 h-4 mr-2" />
+                                    Make Private
+                                </Button>
+                            )}
                         </div>
                     </div>
 
-                    <div className={`render-area ${isProcessing ? 'is-processing': ''}`}>
+                    <div className={`render-area ${isProcessing ? 'is-processing' : ''}`}>
                         {currentImage ? (
                             <img src={currentImage} alt="AI Render" className="render-img" />
                         ) : (

@@ -59,6 +59,7 @@ export const createProject = async ({ item, visibility = "private" }: CreateProj
         author: user?.username || user?.name,
         sourceImage: resolvedSource,
         renderedImage: resolvedRender,
+        isPublic: visibility === 'public',
     }
 
     try {
